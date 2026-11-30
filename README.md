@@ -9,7 +9,7 @@ A 4-bit Arithmetic Logic Unit (ALU) designed in Verilog for Tiny Tapeout on the 
 - Full datasheet: [docs/info.md](docs/info.md)
 - Top module: `tt_um_ALU4b` (`src/project.v`), 1x1 tile.
 
-
+![Block diagram](docs/alu4b_block_diagram.png)
 
 ## Pinout
 
