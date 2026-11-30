@@ -1,42 +1,64 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# 4-bit ALU for Tiny Tapeout
 
-- [Read the documentation for project](docs/info.md)
+A 4-bit Arithmetic Logic Unit (ALU) designed in Verilog for Tiny Tapeout on the GlobalFoundries GF180 process. It performs 9 operations on two 4-bit operands: addition, subtraction, multiplication, division, AND, OR, XOR, NOT and a simple XOR-based encryption. It also reports carry and overflow flags.
 
-## What is Tiny Tapeout?
+**Authors:** Adán Cruz Peña, Dr. Aldo Eleazar Pérez Ramos and the TecNM-ITO team (Tecnológico Nacional de México, Instituto Tecnológico de Oaxaca).
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+- Full datasheet: [docs/info.md](docs/info.md)
+- Top module: `tt_um_ALU4b` (`src/project.v`), 1x1 tile.
 
-To learn more and get started, visit https://tinytapeout.com.
+![Block diagram](docs/alu4b_block_diagram.png)
 
-## Set up your Verilog project
+## Pinout
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+| Pin | Signal | | Pin | Signal |
+|---|---|---|---|---|
+| `ui[3:0]` | B (operand) | | `uo[7:0]` | Result |
+| `ui[7:4]` | A (operand) | | `uio[6]` | Carry (output) |
+| `uio[3:0]` | Opcode (input) | | `uio[7]` | Overflow (output) |
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Operations
 
-## Enable GitHub actions to build the results page
+| Opcode | Operation | | Opcode | Operation |
+|---|---|---|---|---|
+| `0000` | ADD (A + B) | | `0101` | OR |
+| `0001` | SUB (A − B) | | `0110` | XOR |
+| `0010` | MUL (A × B) | | `0111` | NOT A |
+| `0011` | DIV (quotient and remainder) | | `1000` | ENC ({A, B} XOR 0xAB) |
+| `0100` | AND | | other | Outputs cleared to 0 |
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+The result is registered: it appears on `uo_out` one clock cycle after the inputs change. See [docs/info.md](docs/info.md) for the exact output format of each operation, the flag rules and worked examples.
 
-## Resources
+## Quick example
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+With A = 7 and B = 5 (`ui_in = 0111 0101`):
 
-## What next?
+- Opcode `0000` (ADD): `uo_out = 0000 1100` = 12
+- Opcode `0110` (XOR): `uo_out = 0000 0010` = 2
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+## Repository structure
+
+| Path | Contents |
+|---|---|
+| `src/project.v` | ALU source code (Verilog) |
+| `src/config.json` | Settings for the hardening flow (unchanged from the template) |
+| `info.yaml` | Project metadata, source list and pinout |
+| `docs/info.md` | Datasheet text used by Tiny Tapeout |
+| `test/` | cocotb testbench (`tb.v`, `test.py`, `Makefile`) |
+
+## Simulation
+
+The testbench uses [cocotb](https://www.cocotb.org/) and Icarus Verilog:
+
+```sh
+cd test
+make -B            # RTL simulation
+```
+
+The GitHub Actions of this repository also run the hardening flow (GDS), the precheck and a gate-level simulation on every commit.
+
+## About Tiny Tapeout
+
+[Tiny Tapeout](https://tinytapeout.com) is an educational project that makes it easier and cheaper to get digital and analog designs manufactured on a real chip. This design was prepared for the IEEE Open Silicon Initiative.
