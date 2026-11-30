@@ -1,7 +1,7 @@
 # Tiny Tapeout project information
 project:
   title:        "ALU 4 bits"      # Project title
-  author:       "adan"      # Your name
+  author:       "Adan Cruz Pena, Aldo Eleazar Perez Ramos and TecNM-ITO Team"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "alu 4 bits"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
